@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>questions on the Adrenal Gland - Interactive Examination Simulator</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #090d16, #111827);
+            --accent-gradient: linear-gradient(90deg, #3b82f6, #10b981);
+            --bg-color: #0b0f19;
+            --card-bg: #111827;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --success: #10b981;
+            --error: #ef4444;
+            --border-subtle: #1f2937;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 20px 40px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            direction: ltr;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* شريط الدعاء الديناميكي المثبت في الأعلى */
+        .global-prayer-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(90deg, #064e3b, #022c22);
+            color: #a7f3d0;
+            text-align: center;
+            padding: 12px 15px;
+            font-size: 15px;
+            font-weight: 700;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            border-bottom: 2px solid #10b981;
+            display: none;
+            direction: rtl;
+        }
+
+        /* شاشة البداية الزجاجية الفاخرة */
+        #introScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-gradient);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .intro-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 45px 35px;
+            border-radius: 24px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            max-width: 650px;
+            width: 100%;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+            animation: scaleUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes scaleUp {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .intro-title {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .pulse-badge {
+            background: #ef4444;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: pulse 1.8s infinite;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .intro-prayer-box {
+            font-size: 19px;
+            font-weight: 600;
+            color: #a7f3d0;
+            margin: 25px 0;
+            min-height: 60px;
+            direction: rtl;
+            line-height: 1.7;
+            border-right: 4px solid #10b981;
+            padding-right: 15px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        }
+
+        .prayer-input-field {
+            width: 100%;
+            padding: 14px 20px;
+            background: rgba(17, 24, 39, 0.8);
+            border: 2px solid #374151;
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 15px;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.25s ease;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .prayer-input-field:focus {
+            border-color: #3b82f6;
+        }
+
+        .start-btn {
+            background: var(--accent-gradient);
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 16px 45px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.35);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 35px rgba(59, 130, 246, 0.5);
+        }
+
+        .wrapper {
+            margin-top: 85px;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .quiz-metrics {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1f2937;
+            padding: 16px 28px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-subtle);
+            font-weight: 600;
+            font-size: 15px;
+            color: #e2e8f0;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: #374151;
+            border-radius: 3px;
+            margin-bottom: 35px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            display: none !important;
+        }
+
+        .question-card.active {
+            display: block !important;
+            animation: slideCardIn 0.3s ease-out forwards;
+        }
+
+        @keyframes slideCardIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-text {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 25px;
+            line-height: 1.5;
+            letter-spacing: 0.3px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+
+        .option-item {
+            background: #1f2937;
+            border: 2px solid #374151;
+            padding: 16px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            color: #cbd5e1;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .option-item:hover {
+            background: #2d3748;
+            border-color: #3b82f6;
+            color: #60a5fa;
+            transform: translateX(4px);
+        }
+
+        .option-item.correct {
+            background-color: #064e3b !important;
+            border-color: var(--success) !important;
+            color: #a7f3d0 !important;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .option-item.incorrect {
+            background-color: #7f1d1d !important;
+            border-color: var(--error) !important;
+            color: #fca5a5 !important;
+            animation: shake 0.3s ease-in-out;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        .explanation-box {
+            background: linear-gradient(135deg, #064e3b, #022c22);
+            border-left: 5px solid var(--success);
+            padding: 22px;
+            border-radius: 8px;
+            margin-top: 25px;
+            display: none;
+            font-size: 15px;
+            color: #a7f3d0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .explanation-box h4 {
+            margin: 0 0 6px 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #34d399;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 35px;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 24px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+
+        .btn-secondary {
+            background-color: #4b5563;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #374151;
+        }
+
+        .btn-wrong-retake {
+            background: linear-gradient(135deg, #dc2626, #e11d48);
+            color: white;
+            margin-top: 15px;
+        }
+
+        .btn-wrong-retake:hover {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 5px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .summary-panel {
+            text-align: center;
+            display: none;
+        }
+
+        .score-box {
+            font-size: 68px;
+            font-weight: 800;
+            color: #60a5fa;
+            margin: 20px 0;
+        }
+
+        .heart-particle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 24px;
+            z-index: 9999;
+            top: -40px;
+            animation: globalCascadeDown 2.4s linear forwards;
+        }
+
+        @keyframes globalCascadeDown {
+            0% { transform: translateY(0) scale(0.4) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.85; transform: translateY(40px) scale(1) rotate(30deg); }
+            100% { transform: translateY(105vh) translateX(var(--x-move)) scale(1.2) rotate(var(--rot-move)); opacity: 0; }
+        }
+
+        /* الزر الثابت لإعادة بدء الامتحان من جديد في أي وقت أثناء الامتحان */
+        .floating-restart-btn {
+            position: fixed;
+            bottom: 22px;
+            left: 22px;
+            z-index: 1500;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(220, 38, 38, 0.45);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            direction: rtl;
+            font-family: inherit;
+        }
+
+        .floating-restart-btn:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 14px 30px rgba(220, 38, 38, 0.6);
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .floating-restart-btn .restart-icon {
+            font-size: 17px;
+            display: inline-block;
+        }
+
+        @media (max-width: 480px) {
+            .floating-restart-btn .restart-label {
+                display: none;
+            }
+            .floating-restart-btn {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="global-prayer-banner" id="globalPrayerBanner">
+    </div>
+
+<button class="floating-restart-btn" id="floatingRestartBtn" onclick="confirmRestartExam()" title="بدء الامتحان من جديد">
+    <span class="restart-icon">🔄</span>
+    <span class="restart-label">بدء من جديد</span>
+</button>
+
+<div id="introScreen">
+    <div class="intro-card">
+        <div class="pulse-badge">Live Simulator Engine</div>
+        <div class="intro-title">questions on the Adrenal Gland</div>
+        
+        <div class="intro-prayer-box" id="introPrayerBox"></div>
+
+        <input type="text" class="prayer-input-field" id="userCustomPrayerInput" value="💚 لو الملف ده سهل عليكم أي حاجة، أتمنى تفتكروني بدعوة حلوة بظهر الغيب بالتوفيق وتيسير الحال.. ربنا يكلل تعبنا كلنا بالنجاح 💚">
+        
+        <button class="start-btn" onclick="launchExamEnvironment()">➔ Enter Examination</button>
+    </div>
+</div>
+
+<div class="wrapper" id="examWrapper" style="display: none;">
+    <div class="container">
+        <div class="quiz-metrics">
+            <span id="questionNum">Question 1 of 0</span>
+            <span id="scoreBadge">Score: 0</span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBarFill"></div>
+        </div>
+
+        <div id="dynamicQuizContainer">
+            </div>
+
+        <div class="nav-footer">
+            <button class="btn btn-secondary" id="prevQuestionBtn" onclick="navigateQuestion(-1)" disabled>Previous</button>
+            <button class="btn btn-primary" id="nextQuestionBtn" onclick="navigateQuestion(1)">Next Question</button>
+        </div>
+
+        <div class="summary-panel" id="finalSummaryPanel">
+            <h2>🎉 Simulation Terminated!</h2>
+            <p id="summaryMessageText">Review your tactical score and parameters below.</p>
+            <div class="score-box" id="finalScoreDisplay">0 / 0</div>
+            <div style="display: flex; flex-direction: column; gap: 10px; max-width: 300px; margin: 0 auto;">
+                <button class="btn btn-primary" onclick="resetFullExamState()">Restart Full Exam</button>
+                <button class="btn btn-wrong-retake" id="retakeWrongBtn" style="display: none;" onclick="startWrongQuestionsOnlyMode()">➔ Retake Wrong Questions Only</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const defaultPrayerText = "💚 لو الملف ده سهل عليكم أي حاجة، أتمنى تفتكروني بدعوة حلوة بظهر الغيب بالتوفيق وتيسير الحال.. ربنا يكلل تعبنا كلنا بالنجاح 💚";
+let textCharIdx = 0;
+
+function playIntroTypewriter() {
+    if (textCharIdx < defaultPrayerText.length) {
+        document.getElementById("introPrayerBox").innerHTML += defaultPrayerText.charAt(textCharIdx);
+        textCharIdx++;
+        setTimeout(playIntroTypewriter, 45);
+    }
+}
+
+// مصفوفة الأسئلة الأساسية التي سيتم حقنها من السيرفر
+const masterExamSet = [
+  {
+    "q": "A 45-year-old female presents with progressive weight gain, moon facies, proximal muscle weakness, and easy bruising over the past 8 months. Her blood pressure is 155/95 mmHg. Laboratory tests reveal elevated 24-hour urinary free cortisol and an elevated ACTH level. Which of the following is the most appropriate next step to determine the etiology?",
+    "options": [
+      "a- Perform an abdominal CT scan",
+      "b- Order a high-dose dexamethasone suppression test",
+      "c- Measure plasma renin activity",
+      "d- Initiate ketoconazole therapy"
+    ],
+    "correct": 1,
+    "rationale": "In a patient with ACTH-dependent Cushing's syndrome (elevated ACTH), the next step is to distinguish between Cushing's disease (pituitary) and ectopic ACTH secretion. High-dose dexamethasone suppression (>50% suppression) suggests Cushing's disease, while lack of suppression points to ectopic ACTH. Adrenal CT is for ACTH-independent cases."
+  },
+  {
+    "q": "A 28-year-old female presents with fatigue, dizziness, and salt cravings. On examination, she has hyperpigmentation of her knuckles and palmar creases. Lab results show hyponatremia, hyperkalemia, and elevated plasma ACTH. What is the most likely diagnosis?",
+    "options": [
+      "a- Secondary adrenal insufficiency",
+      "b- Cushing's syndrome",
+      "c- Conn's syndrome",
+      "d- Primary adrenal insufficiency (Addison's disease)"
+    ],
+    "correct": 3,
+    "rationale": "The classic triad of hyperpigmentation (high ACTH/MSH), hyponatremia, hyperkalemia, and hypotension in the setting of low cortisol points to primary adrenal insufficiency. Secondary adrenal insufficiency would have low/normal ACTH and no hyperpigmentation."
+  },
+  {
+    "q": "A 55-year-old male with a history of hypertension is found to have persistent hypokalemia (K+ 2.9 mEq/L). He is not on diuretics. His plasma aldosterone concentration is high and plasma renin activity is suppressed. Which of the following is the most appropriate diagnostic test to confirm the diagnosis?",
+    "options": [
+      "a- 24-hour urinary catecholamines",
+      "b- Oral salt loading test",
+      "c- High-dose dexamethasone suppression test",
+      "d- Serum DHEA-S"
+    ],
+    "correct": 1,
+    "rationale": "The patient has biochemical evidence of primary hyperaldosteronism (Conn's syndrome). Confirmatory testing, such as the oral salt loading test, intravenous saline infusion test, or fludrocortisone suppression test, is required before proceeding to imaging."
+  },
+  {
+    "q": "A 40-year-old male experiences sudden episodes of severe headache, palpitations, profuse sweating, and a blood pressure of 220/120 mmHg. These episodes last about 15-20 minutes. Which of the following is the most sensitive screening test for this condition?",
+    "options": [
+      "a- 24-hour urine metanephrines",
+      "b- Plasma metanephrines",
+      "c- 24-hour urine VMA",
+      "d- Clonidine suppression test"
+    ],
+    "correct": 1,
+    "rationale": "For suspected pheochromocytoma, plasma free metanephrines or 24-hour urine fractionated metanephrines are the most sensitive screening tests. Plasma metanephrines have a high sensitivity (97-100%) but lower specificity. VMA is outdated. Clonidine suppression is a confirmatory test."
+  },
+  {
+    "q": "A 62-year-old male with a history of chronic obstructive pulmonary disease (COPD) on long-term prednisone (10 mg daily) presents with severe hypotension, fever, and vomiting after stopping his steroids abruptly 3 days ago. Which of the following is the most appropriate immediate management?",
+    "options": [
+      "a- Administer IV normal saline and IV hydrocortisone",
+      "b- Restart oral prednisone at 10 mg daily",
+      "c- Administer IV vasopressors only",
+      "d- Perform a cosyntropin stimulation test"
+    ],
+    "correct": 0,
+    "rationale": "This is adrenal crisis precipitated by abrupt steroid withdrawal. Immediate management requires IV normal saline for volume resuscitation and IV hydrocortisone (stress-dose steroids). Vasopressors may be added if unresponsive, but steroids are the cornerstone. Cosyntropin test is not done in acute crisis."
+  },
+  {
+    "q": "A 6-year-old female presents with ambiguous genitalia (clitoromegaly and fused labia). She is found to have severe hyponatremia and hyperkalemia. What is the most likely diagnosis?",
+    "options": [
+      "a- 21-hydroxylase deficiency",
+      "b- 11-beta-hydroxylase deficiency",
+      "c- Androgen insensitivity syndrome",
+      "d- Turner syndrome"
+    ],
+    "correct": 0,
+    "rationale": "Congenital adrenal hyperplasia (CAH) due to 21-hydroxylase deficiency is the most common cause of ambiguous genitalia in a 46,XX female and is associated with salt-wasting crisis (hyponatremia, hyperkalemia) due to aldosterone deficiency. 11-beta-hydroxylase deficiency causes hypertension, not salt-wasting."
+  },
+  {
+    "q": "A 48-year-old female is incidentally found to have a 1.5 cm left adrenal mass on a CT scan performed for abdominal pain. She has no hypertension, no weight changes, and no electrolyte abnormalities. Which of the following is the most appropriate next step?",
+    "options": [
+      "a- Immediate surgical resection",
+      "b- 24-hour urine metanephrines and 1 mg overnight dexamethasone suppression test",
+      "c- Repeat CT in 6 months",
+      "d- Adrenal venous sampling"
+    ],
+    "correct": 1,
+    "rationale": "All adrenal incidentalomas require biochemical evaluation to rule out pheochromocytoma (metanephrines) and hormonal hyperfunction (e.g., cortisol excess). The 1 mg dexamethasone suppression test screens for subclinical Cushing's. Surgery is not indicated unless >4 cm or functional."
+  },
+  {
+    "q": "A 32-year-old pregnant woman at 12 weeks gestation is diagnosed with Cushing's syndrome. Her ACTH level is undetectable. What is the most likely cause?",
+    "options": [
+      "a- Pituitary adenoma",
+      "b- Ectopic ACTH from small cell lung cancer",
+      "c- Adrenal adenoma",
+      "d- Corticosteroid therapy for asthma"
+    ],
+    "correct": 2,
+    "rationale": "Undetectable ACTH indicates ACTH-independent Cushing's syndrome, which is most often due to an adrenal adenoma (or carcinoma). Pituitary/ectopic causes would have high ACTH. Exogenous steroids would suppress ACTH but are not a true 'Cushing's syndrome' etiology in this context."
+  },
+  {
+    "q": "A 60-year-old male is found to have bilateral adrenal enlargement on CT. He reports fatigue, weight loss, and hyperpigmentation. His 21-hydroxylase antibodies are positive. What is the definitive treatment for his condition?",
+    "options": [
+      "a- Unilateral adrenalectomy",
+      "b- Bilateral adrenalectomy",
+      "c- Lifelong glucocorticoid and mineralocorticoid replacement",
+      "d- Ketoconazole"
+    ],
+    "correct": 2,
+    "rationale": "The patient has autoimmune Addison's disease (positive 21-hydroxylase Ab). Treatment requires lifelong replacement of glucocorticoids (e.g., hydrocortisone/prednisone) and mineralocorticoids (fludrocortisone) because both cortisol and aldosterone are deficient."
+  },
+  {
+    "q": "A 50-year-old male with a pheochromocytoma is scheduled for surgery. His blood pressure is currently 160/100 mmHg. Which of the following is the most appropriate preoperative medication regimen?",
+    "options": [
+      "a- Start beta-blocker (propranolol) immediately",
+      "b- Start alpha-blocker (phenoxybenzamine) 7-14 days prior",
+      "c- Start calcium channel blocker (amlodipine)",
+      "d- Start ACE inhibitor (enalapril)"
+    ],
+    "correct": 1,
+    "rationale": "Preoperative preparation for pheochromocytoma requires alpha-blockade (phenoxybenzamine or doxazosin) for 7-14 days to prevent intraoperative hypertensive crisis. Beta-blockers should NEVER be given without prior alpha-blockade, as unopposed alpha stimulation can cause a paradoxical hypertensive crisis."
+  },
+  {
+    "q": "A 25-year-old female with polycystic ovary syndrome (PCOS) is found to have elevated total testosterone and DHEA-S. A low-dose dexamethasone suppression test suppresses her DHEA-S levels significantly. What is the most likely diagnosis?",
+    "options": [
+      "a- Adrenal tumor",
+      "b- Late-onset (non-classical) congenital adrenal hyperplasia",
+      "c- Ovarian tumor",
+      "d- Cushing's syndrome"
+    ],
+    "correct": 1,
+    "rationale": "Suppression of adrenal androgens (DHEA-S) with low-dose dexamethasone indicates that the source is ACTH-dependent adrenal hyperplasia, as seen in non-classical CAH (often 21-hydroxylase deficiency). Adrenal or ovarian tumors would not suppress."
+  },
+  {
+    "q": "A 70-year-old male with small cell lung cancer develops profound weakness, hypotension, and hyponatremia. His serum potassium is normal. Morning cortisol is very low, and ACTH is undetectable. Which of the following is the most likely mechanism?",
+    "options": [
+      "a- Adrenal hemorrhage",
+      "b- Ectopic ACTH production",
+      "c- Metastatic destruction of the pituitary",
+      "d- Ectopic CRH production"
+    ],
+    "correct": 2,
+    "rationale": "Low cortisol with undetectable ACTH points to secondary adrenal insufficiency. In a patient with small cell lung cancer, metastasis to the pituitary gland (or hypothalamus) is a plausible cause. Primary AI would have high ACTH."
+  },
+  {
+    "q": "A 55-year-old female with primary aldosteronism undergoes an adrenal CT scan that shows a 1.2 cm right adrenal nodule and a normal left gland. What is the most appropriate next step before considering surgery?",
+    "options": [
+      "a- Proceed to laparoscopic right adrenalectomy",
+      "b- Start spironolactone",
+      "c- Perform adrenal venous sampling (AVS)",
+      "d- Repeat CT with contrast"
+    ],
+    "correct": 2,
+    "rationale": "In primary aldosteronism, CT can miss microadenomas or show bilateral hyperplasia. Adrenal venous sampling is the gold standard to lateralize the source of aldosterone excess (unilateral vs bilateral) before surgery. Medical therapy (spironolactone) is used if bilateral."
+  },
+  {
+    "q": "A 30-year-old male is brought to the ER in shock. He has a fever, diffuse abdominal pain, and a petechial rash. Laboratory tests reveal DIC, hypoglycemia, and hyponatremia. He was recently treated for meningococcemia. What is the most likely diagnosis?",
+    "options": [
+      "a- Waterhouse-Friderichsen syndrome",
+      "b- Sheehan syndrome",
+      "c- Conn's syndrome",
+      "d- Nelson's syndrome"
+    ],
+    "correct": 0,
+    "rationale": "Waterhouse-Friderichsen syndrome is acute adrenal hemorrhage and insufficiency caused by fulminant meningococcemia (Neisseria meningitidis). It leads to shock, DIC, and adrenal crisis."
+  },
+  {
+    "q": "A 48-year-old female with Cushing's disease undergoes successful transsphenoidal resection of a pituitary microadenoma. Postoperatively, her cortisol levels drop to undetectable. Which of the following is the most appropriate management?",
+    "options": [
+      "a- Start ketoconazole",
+      "b- Start stress-dose hydrocortisone and slowly taper over months",
+      "c- Perform bilateral adrenalectomy",
+      "d- Start metyrapone"
+    ],
+    "correct": 1,
+    "rationale": "After pituitary surgery for Cushing's disease, the remaining normal adrenal tissue is atrophied due to chronic suppression. The patient will require glucocorticoid replacement until the hypothalamic-pituitary-adrenal axis recovers (usually 6-12 months). Stress-dose steroids are given initially and tapered slowly."
+  }
+];
+
+// مفتاح فريد للتخزين المحلي بناءً على اسم الامتحان لمنع تداخل الامتحانات المختلفة
+const localStorageKey = "exam_state_" + btoa("questions on the Adrenal Gland");
+
+let activeQuestionsList = [...masterExamSet];
+let currentTrackIdx = 0;
+let sessionScore = 0;
+let trackingSelections = new Array(activeQuestionsList.length).fill(null);
+let wrongQuestionsIndices = [];
+
+function loadExamStateFromStorage() {
+    let savedState = localStorage.getItem(localStorageKey);
+    if (savedState) {
+        try {
+            let parsed = JSON.parse(savedState);
+            currentTrackIdx = parsed.currentTrackIdx || 0;
+            sessionScore = parsed.sessionScore || 0;
+            trackingSelections = parsed.trackingSelections || new Array(activeQuestionsList.length).fill(null);
+            
+            if (parsed.wrongQuestionsText && parsed.wrongQuestionsText.length > 0) {
+                wrongQuestionsIndices = masterExamSet.filter(item => parsed.wrongQuestionsText.includes(item.q));
+            }
+            
+            if (parsed.customBannerText) {
+                document.getElementById("globalPrayerBanner").innerText = parsed.customBannerText;
+            }
+            
+            if (parsed.isFinished) {
+                displayFinalSummaryReport();
+                return;
+            }
+        } catch (e) {
+            console.error("Error parsing local storage state", e);
+        }
+    }
+    renderActiveQuizSet();
+}
+
+function saveExamStateToStorage(isFinished = false) {
+    let stateObj = {
+        currentTrackIdx: currentTrackIdx,
+        sessionScore: sessionScore,
+        trackingSelections: trackingSelections,
+        wrongQuestionsText: wrongQuestionsIndices.map(item => item.q),
+        customBannerText: document.getElementById("globalPrayerBanner").innerText,
+        isFinished: isFinished
+    };
+    localStorage.setItem(localStorageKey, JSON.stringify(stateObj));
+}
+
+function launchExamEnvironment() {
+    let inputPrayer = document.getElementById("userCustomPrayerInput").value.trim();
+    let finalBannerText = inputPrayer !== "" ? "💡 " + inputPrayer + " 💡" : "💡 " + defaultPrayerText + " 💡";
+    
+    document.getElementById("globalPrayerBanner").innerText = finalBannerText;
+    document.getElementById("introScreen").style.display = "none";
+    document.getElementById("globalPrayerBanner").style.display = "block";
+    document.getElementById("examWrapper").style.display = "block";
+    document.getElementById("floatingRestartBtn").style.display = "flex";
+    
+    // حفظ النص المخصص فور الدخول
+    let savedState = localStorage.getItem(localStorageKey);
+    if (!savedState) {
+        saveExamStateToStorage(false);
+    }
+    
+    loadExamStateFromStorage();
+}
+
+function renderActiveQuizSet() {
+    const container = document.getElementById('dynamicQuizContainer');
+    container.innerHTML = '';
+    
+    activeQuestionsList.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = `question-card ${index === currentTrackIdx ? 'active' : ''}`;
+        card.id = `q-card-${index}`;
+        
+        const qText = document.createElement('div');
+        qText.className = 'question-text';
+        qText.innerText = item.q;
+        card.appendChild(qText);
+        
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'options-list';
+        
+        item.options.forEach((optionText, optionIndex) => {
+            const optionButton = document.createElement('button');
+            optionButton.className = 'option-item';
+            optionButton.innerText = optionText;
+            optionButton.onclick = (e) => processSelectedAnswer(index, optionIndex, e);
+            
+            if (trackingSelections[index] !== null) {
+                if (optionIndex === item.correct) {
+                    optionButton.classList.add('correct');
+                } else if (optionIndex === trackingSelections[index]) {
+                    optionButton.classList.add('incorrect');
+                }
+            }
+            optionsDiv.appendChild(optionButton);
+        });
+        card.appendChild(optionsDiv);
+        
+        const explanationBoxElement = document.createElement('div');
+        explanationBoxElement.className = 'explanation-box';
+        explanationBoxElement.id = `explanation-box-${index}`;
+        explanationBoxElement.innerHTML = `<h4>💡 Rationale:</h4>${item.rationale}`;
+        
+        if (trackingSelections[index] !== null) {
+            explanationBoxElement.style.display = 'block';
+        }
+        card.appendChild(explanationBoxElement);
+        
+        container.appendChild(card);
+    });
+    
+    document.getElementById('scoreBadge').innerText = `Score: ${sessionScore}`;
+    document.getElementById('prevQuestionBtn').disabled = currentTrackIdx === 0;
+    if (currentTrackIdx === activeQuestionsList.length - 1) {
+        document.getElementById('nextQuestionBtn').innerText = 'Submit Assessment';
+    } else {
+        document.getElementById('nextQuestionBtn').innerText = 'Next Question';
+    }
+    updateInterfaceState();
+}
+
+function processSelectedAnswer(questionIndex, chosenIndex, event) {
+    if (trackingSelections[questionIndex] !== null) return;
+    
+    trackingSelections[questionIndex] = chosenIndex;
+    const currentQuestionData = activeQuestionsList[questionIndex];
+    const cardElement = document.getElementById(`q-card-${questionIndex}`);
+    const optionButtons = cardElement.querySelectorAll('.option-item');
+    const feedbackBox = document.getElementById('explanation-box-' + questionIndex);
+    
+    if (chosenIndex === currentQuestionData.correct) {
+        optionButtons[chosenIndex].classList.add('correct');
+        sessionScore++;
+        triggerTopToBottomCascade();
+        playCorrectAnswerSound();
+    } else {
+        optionButtons[chosenIndex].classList.add('incorrect');
+        optionButtons[currentQuestionData.correct].classList.add('correct');
+        if (!wrongQuestionsIndices.includes(currentQuestionData)) {
+            wrongQuestionsIndices.push(currentQuestionData);
+        }
+        playWrongAnswerSound();
+    }
+    
+    document.getElementById('scoreBadge').innerText = `Score: ${sessionScore}`;
+    feedbackBox.style.display = 'block';
+    saveExamStateToStorage(false);
+}
+
+// سياق صوتي واحد يُعاد استخدامه لتوليد أصوات الإجابات دون الحاجة لملفات خارجية
+let sharedAudioContext = null;
+function getSharedAudioContext() {
+    if (!sharedAudioContext) {
+        sharedAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (sharedAudioContext.state === 'suspended') {
+        sharedAudioContext.resume();
+    }
+    return sharedAudioContext;
+}
+
+// صوت لطيف صاعد (دو-مي-صول) عند اختيار الإجابة الصحيحة
+function playCorrectAnswerSound() {
+    try {
+        const ctx = getSharedAudioContext();
+        const now = ctx.currentTime;
+        const chimeNotes = [523.25, 659.25, 783.99];
+        chimeNotes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const startTime = now + i * 0.09;
+            gain.gain.setValueAtTime(0, startTime);
+            gain.gain.linearRampToValueAtTime(0.22, startTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + 0.32);
+        });
+    } catch (e) {
+        console.warn("Audio playback unavailable", e);
+    }
+}
+
+// نغمة هابطة هادئة (غير صاخبة) عند اختيار الإجابة الخاطئة
+function playWrongAnswerSound() {
+    try {
+        const ctx = getSharedAudioContext();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(230, now);
+        osc.frequency.exponentialRampToValueAtTime(130, now + 0.28);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.34);
+    } catch (e) {
+        console.warn("Audio playback unavailable", e);
+    }
+}
+
+function triggerTopToBottomCascade() {
+    const cascadeGems = ['✨', '⭐', '❤️', '💖', '🌟', '💕', '💫'];
+    for (let i = 0; i < 22; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'heart-particle';
+        particle.innerText = cascadeGems[Math.floor(Math.random() * cascadeGems.length)];
+        
+        const randomLeft = Math.random() * 100;
+        particle.style.left = `${randomLeft}%`;
+        
+        const moveX = (Math.random() - 0.5) * 140;
+        const moveRot = (Math.random() - 0.5) * 540;
+        
+        particle.style.setProperty('--x-move', `${moveX}px`);
+        particle.style.setProperty('--rot-move', `${moveRot}deg`);
+        
+        particle.style.fontSize = `${Math.floor(Math.random() * 10) + 18}px`;
+        const randomDelay = Math.random() * 0.5;
+        particle.style.animationDelay = `${randomDelay}s`;
+        
+        document.body.appendChild(particle);
+        setTimeout(() => { particle.remove(); }, 2400);
+    }
+}
+
+function navigateQuestion(direction) {
+    const currentlyActiveCard = document.getElementById(`q-card-${currentTrackIdx}`);
+    if (currentlyActiveCard) {
+        currentlyActiveCard.classList.remove('active');
+    }
+    
+    currentTrackIdx += direction;
+    saveExamStateToStorage(false);
+    
+    if (currentTrackIdx >= activeQuestionsList.length) {
+        displayFinalSummaryReport();
+    } else {
+        const nextTargetCard = document.getElementById(`q-card-${currentTrackIdx}`);
+        if (nextTargetCard) {
+            nextTargetCard.classList.add('active');
+        }
+        
+        document.getElementById('prevQuestionBtn').disabled = currentTrackIdx === 0;
+        if (currentTrackIdx === activeQuestionsList.length - 1) {
+            document.getElementById('nextQuestionBtn').innerText = 'Submit Assessment';
+        } else {
+            document.getElementById('nextQuestionBtn').innerText = 'Next Question';
+        }
+        updateInterfaceState();
+    }
+}
+
+function updateInterfaceState() {
+    document.getElementById('questionNum').innerText = `Question ${currentTrackIdx + 1} of ${activeQuestionsList.length}`;
+    const horizontalProgressPercent = (currentTrackIdx / activeQuestionsList.length) * 100;
+    document.getElementById('progressBarFill').style.width = `${horizontalProgressPercent}%`;
+}
+
+function displayFinalSummaryReport() {
+    saveExamStateToStorage(true);
+    document.getElementById('dynamicQuizContainer').style.display = 'none';
+    document.querySelector('.quiz-metrics').style.display = 'none';
+    document.querySelector('.progress-bar').style.display = 'none';
+    document.getElementById('prevQuestionBtn').style.display = 'none';
+    document.getElementById('nextQuestionBtn').style.display = 'none';
+    
+    document.getElementById('finalSummaryPanel').style.display = 'block';
+    document.getElementById('finalScoreDisplay').innerText = `${sessionScore} / ${activeQuestionsList.length}`;
+    
+    const retakeWrongBtn = document.getElementById('retakeWrongBtn');
+    if (wrongQuestionsIndices.length > 0) {
+        retakeWrongBtn.style.display = 'inline-block';
+        document.getElementById('summaryMessageText').innerText = `لديك ${wrongQuestionsIndices.length} أخطاء طفيفة، اضغط بالأسفل لاستهدافها وحلها بشكل مباشر!`;
+    } else {
+        retakeWrongBtn.style.display = 'none';
+        document.getElementById('summaryMessageText').innerText = "مذهل! لقد قمت بحل كافة الأسئلة بنجاح وتفوق ساحق 100%!";
+    }
+}
+
+function resetFullExamState() {
+    localStorage.removeItem(localStorageKey);
+    window.location.reload();
+}
+
+// يستخدمه الزر الثابت لإعادة بدء الامتحان من جديد في أي وقت، مع تأكيد قبل حذف التقدم
+function confirmRestartExam() {
+    const userConfirmed = confirm("⚠️ هل أنت متأكد من بدء الامتحان من جديد؟\nسيتم حذف كل تقدمك الحالي بشكل نهائي ولا يمكن التراجع عن هذا الإجراء.");
+    if (userConfirmed) {
+        resetFullExamState();
+    }
+}
+
+function startWrongQuestionsOnlyMode() {
+    activeQuestionsList = [...wrongQuestionsIndices];
+    wrongQuestionsIndices = [];
+    currentTrackIdx = 0;
+    sessionScore = 0;
+    trackingSelections = new Array(activeQuestionsList.length).fill(null);
+    saveExamStateToStorage(false);
+    
+    document.getElementById('finalSummaryPanel').style.display = 'none';
+    document.getElementById('dynamicQuizContainer').style.display = 'block';
+    document.querySelector('.quiz-metrics').style.display = 'flex';
+    document.querySelector('.progress-bar').style.display = 'block';
+    document.getElementById('prevQuestionBtn').style.display = 'inline-block';
+    document.getElementById('nextQuestionBtn').style.display = 'inline-block';
+    document.getElementById('nextQuestionBtn').innerText = activeQuestionsList.length === 1 ? 'Submit Assessment' : 'Next Question';
+    document.getElementById('scoreBadge').innerText = `Score: 0`;
+    
+    renderActiveQuizSet();
+}
+
+// فحص أولي للـ LocalStorage؛ إذا كان الطالب مسجلاً مسبقاً، تخطى شاشة البداية مباشرة حفاظاً على تقدمه
+window.onload = function() {
+    let savedState = localStorage.getItem(localStorageKey);
+    if (savedState) {
+        launchExamEnvironment();
+    } else {
+        playIntroTypewriter();
+    }
+};
+</script>
+
+</body>
+</html>
+<script id="exam-metadata" type="application/json">{"filename":"questions_on_the_adrenal_gland.html","title":"questions on the Adrenal Gland","prayer":"💚 لو الملف ده سهل عليكم أي حاجة، أتمنى تفتكروني بدعوة حلوة بظهر الغيب بالتوفيق وتيسير الحال.. ربنا يكلل تعبنا كلنا بالنجاح 💚","templateName":"exam_template.html","questions":[{"q":"A 45-year-old female presents with progressive weight gain, moon facies, proximal muscle weakness, and easy bruising over the past 8 months. Her blood pressure is 155/95 mmHg. Laboratory tests reveal elevated 24-hour urinary free cortisol and an elevated ACTH level. Which of the following is the most appropriate next step to determine the etiology?","options":["a- Perform an abdominal CT scan","b- Order a high-dose dexamethasone suppression test","c- Measure plasma renin activity","d- Initiate ketoconazole therapy"],"correct":1,"rationale":"In a patient with ACTH-dependent Cushing's syndrome (elevated ACTH), the next step is to distinguish between Cushing's disease (pituitary) and ectopic ACTH secretion. High-dose dexamethasone suppression (>50% suppression) suggests Cushing's disease, while lack of suppression points to ectopic ACTH. Adrenal CT is for ACTH-independent cases."},{"q":"A 28-year-old female presents with fatigue, dizziness, and salt cravings. On examination, she has hyperpigmentation of her knuckles and palmar creases. Lab results show hyponatremia, hyperkalemia, and elevated plasma ACTH. What is the most likely diagnosis?","options":["a- Secondary adrenal insufficiency","b- Cushing's syndrome","c- Conn's syndrome","d- Primary adrenal insufficiency (Addison's disease)"],"correct":3,"rationale":"The classic triad of hyperpigmentation (high ACTH/MSH), hyponatremia, hyperkalemia, and hypotension in the setting of low cortisol points to primary adrenal insufficiency. Secondary adrenal insufficiency would have low/normal ACTH and no hyperpigmentation."},{"q":"A 55-year-old male with a history of hypertension is found to have persistent hypokalemia (K+ 2.9 mEq/L). He is not on diuretics. His plasma aldosterone concentration is high and plasma renin activity is suppressed. Which of the following is the most appropriate diagnostic test to confirm the diagnosis?","options":["a- 24-hour urinary catecholamines","b- Oral salt loading test","c- High-dose dexamethasone suppression test","d- Serum DHEA-S"],"correct":1,"rationale":"The patient has biochemical evidence of primary hyperaldosteronism (Conn's syndrome). Confirmatory testing, such as the oral salt loading test, intravenous saline infusion test, or fludrocortisone suppression test, is required before proceeding to imaging."},{"q":"A 40-year-old male experiences sudden episodes of severe headache, palpitations, profuse sweating, and a blood pressure of 220/120 mmHg. These episodes last about 15-20 minutes. Which of the following is the most sensitive screening test for this condition?","options":["a- 24-hour urine metanephrines","b- Plasma metanephrines","c- 24-hour urine VMA","d- Clonidine suppression test"],"correct":1,"rationale":"For suspected pheochromocytoma, plasma free metanephrines or 24-hour urine fractionated metanephrines are the most sensitive screening tests. Plasma metanephrines have a high sensitivity (97-100%) but lower specificity. VMA is outdated. Clonidine suppression is a confirmatory test."},{"q":"A 62-year-old male with a history of chronic obstructive pulmonary disease (COPD) on long-term prednisone (10 mg daily) presents with severe hypotension, fever, and vomiting after stopping his steroids abruptly 3 days ago. Which of the following is the most appropriate immediate management?","options":["a- Administer IV normal saline and IV hydrocortisone","b- Restart oral prednisone at 10 mg daily","c- Administer IV vasopressors only","d- Perform a cosyntropin stimulation test"],"correct":0,"rationale":"This is adrenal crisis precipitated by abrupt steroid withdrawal. Immediate management requires IV normal saline for volume resuscitation and IV hydrocortisone (stress-dose steroids). Vasopressors may be added if unresponsive, but steroids are the cornerstone. Cosyntropin test is not done in acute crisis."},{"q":"A 6-year-old female presents with ambiguous genitalia (clitoromegaly and fused labia). She is found to have severe hyponatremia and hyperkalemia. What is the most likely diagnosis?","options":["a- 21-hydroxylase deficiency","b- 11-beta-hydroxylase deficiency","c- Androgen insensitivity syndrome","d- Turner syndrome"],"correct":0,"rationale":"Congenital adrenal hyperplasia (CAH) due to 21-hydroxylase deficiency is the most common cause of ambiguous genitalia in a 46,XX female and is associated with salt-wasting crisis (hyponatremia, hyperkalemia) due to aldosterone deficiency. 11-beta-hydroxylase deficiency causes hypertension, not salt-wasting."},{"q":"A 48-year-old female is incidentally found to have a 1.5 cm left adrenal mass on a CT scan performed for abdominal pain. She has no hypertension, no weight changes, and no electrolyte abnormalities. Which of the following is the most appropriate next step?","options":["a- Immediate surgical resection","b- 24-hour urine metanephrines and 1 mg overnight dexamethasone suppression test","c- Repeat CT in 6 months","d- Adrenal venous sampling"],"correct":1,"rationale":"All adrenal incidentalomas require biochemical evaluation to rule out pheochromocytoma (metanephrines) and hormonal hyperfunction (e.g., cortisol excess). The 1 mg dexamethasone suppression test screens for subclinical Cushing's. Surgery is not indicated unless >4 cm or functional."},{"q":"A 32-year-old pregnant woman at 12 weeks gestation is diagnosed with Cushing's syndrome. Her ACTH level is undetectable. What is the most likely cause?","options":["a- Pituitary adenoma","b- Ectopic ACTH from small cell lung cancer","c- Adrenal adenoma","d- Corticosteroid therapy for asthma"],"correct":2,"rationale":"Undetectable ACTH indicates ACTH-independent Cushing's syndrome, which is most often due to an adrenal adenoma (or carcinoma). Pituitary/ectopic causes would have high ACTH. Exogenous steroids would suppress ACTH but are not a true 'Cushing's syndrome' etiology in this context."},{"q":"A 60-year-old male is found to have bilateral adrenal enlargement on CT. He reports fatigue, weight loss, and hyperpigmentation. His 21-hydroxylase antibodies are positive. What is the definitive treatment for his condition?","options":["a- Unilateral adrenalectomy","b- Bilateral adrenalectomy","c- Lifelong glucocorticoid and mineralocorticoid replacement","d- Ketoconazole"],"correct":2,"rationale":"The patient has autoimmune Addison's disease (positive 21-hydroxylase Ab). Treatment requires lifelong replacement of glucocorticoids (e.g., hydrocortisone/prednisone) and mineralocorticoids (fludrocortisone) because both cortisol and aldosterone are deficient."},{"q":"A 50-year-old male with a pheochromocytoma is scheduled for surgery. His blood pressure is currently 160/100 mmHg. Which of the following is the most appropriate preoperative medication regimen?","options":["a- Start beta-blocker (propranolol) immediately","b- Start alpha-blocker (phenoxybenzamine) 7-14 days prior","c- Start calcium channel blocker (amlodipine)","d- Start ACE inhibitor (enalapril)"],"correct":1,"rationale":"Preoperative preparation for pheochromocytoma requires alpha-blockade (phenoxybenzamine or doxazosin) for 7-14 days to prevent intraoperative hypertensive crisis. Beta-blockers should NEVER be given without prior alpha-blockade, as unopposed alpha stimulation can cause a paradoxical hypertensive crisis."},{"q":"A 25-year-old female with polycystic ovary syndrome (PCOS) is found to have elevated total testosterone and DHEA-S. A low-dose dexamethasone suppression test suppresses her DHEA-S levels significantly. What is the most likely diagnosis?","options":["a- Adrenal tumor","b- Late-onset (non-classical) congenital adrenal hyperplasia","c- Ovarian tumor","d- Cushing's syndrome"],"correct":1,"rationale":"Suppression of adrenal androgens (DHEA-S) with low-dose dexamethasone indicates that the source is ACTH-dependent adrenal hyperplasia, as seen in non-classical CAH (often 21-hydroxylase deficiency). Adrenal or ovarian tumors would not suppress."},{"q":"A 70-year-old male with small cell lung cancer develops profound weakness, hypotension, and hyponatremia. His serum potassium is normal. Morning cortisol is very low, and ACTH is undetectable. Which of the following is the most likely mechanism?","options":["a- Adrenal hemorrhage","b- Ectopic ACTH production","c- Metastatic destruction of the pituitary","d- Ectopic CRH production"],"correct":2,"rationale":"Low cortisol with undetectable ACTH points to secondary adrenal insufficiency. In a patient with small cell lung cancer, metastasis to the pituitary gland (or hypothalamus) is a plausible cause. Primary AI would have high ACTH."},{"q":"A 55-year-old female with primary aldosteronism undergoes an adrenal CT scan that shows a 1.2 cm right adrenal nodule and a normal left gland. What is the most appropriate next step before considering surgery?","options":["a- Proceed to laparoscopic right adrenalectomy","b- Start spironolactone","c- Perform adrenal venous sampling (AVS)","d- Repeat CT with contrast"],"correct":2,"rationale":"In primary aldosteronism, CT can miss microadenomas or show bilateral hyperplasia. Adrenal venous sampling is the gold standard to lateralize the source of aldosterone excess (unilateral vs bilateral) before surgery. Medical therapy (spironolactone) is used if bilateral."},{"q":"A 30-year-old male is brought to the ER in shock. He has a fever, diffuse abdominal pain, and a petechial rash. Laboratory tests reveal DIC, hypoglycemia, and hyponatremia. He was recently treated for meningococcemia. What is the most likely diagnosis?","options":["a- Waterhouse-Friderichsen syndrome","b- Sheehan syndrome","c- Conn's syndrome","d- Nelson's syndrome"],"correct":0,"rationale":"Waterhouse-Friderichsen syndrome is acute adrenal hemorrhage and insufficiency caused by fulminant meningococcemia (Neisseria meningitidis). It leads to shock, DIC, and adrenal crisis."},{"q":"A 48-year-old female with Cushing's disease undergoes successful transsphenoidal resection of a pituitary microadenoma. Postoperatively, her cortisol levels drop to undetectable. Which of the following is the most appropriate management?","options":["a- Start ketoconazole","b- Start stress-dose hydrocortisone and slowly taper over months","c- Perform bilateral adrenalectomy","d- Start metyrapone"],"correct":1,"rationale":"After pituitary surgery for Cushing's disease, the remaining normal adrenal tissue is atrophied due to chronic suppression. The patient will require glucocorticoid replacement until the hypothalamic-pituitary-adrenal axis recovers (usually 6-12 months). Stress-dose steroids are given initially and tapered slowly."}],"questionsCount":15,"repoName":"questions-on-the-adrenal-gland","liveUrl":"https://IbrahimMedExams.github.io/questions-on-the-adrenal-gland/"}</script>
